@@ -1,0 +1,5 @@
+# TODO (Pipeline Member): Define Tekton Pipeline (tekton.dev/v1) for automated OpenShift deployment
+# apiVersion: tekton.dev/v1
+# kind: Pipeline
+# metadata:
+#   name: swiftship-deploy-pipeline

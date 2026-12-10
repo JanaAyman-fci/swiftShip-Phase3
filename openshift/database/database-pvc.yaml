@@ -1,0 +1,5 @@
+# TODO (Database Member): Define PersistentVolumeClaim for MySQL data (/var/lib/mysql)
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: swiftship-db-pvc

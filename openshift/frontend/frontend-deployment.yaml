@@ -1,0 +1,5 @@
+# TODO (Frontend Member): Define Deployment for Angular + Nginx frontend
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: swiftship-frontend

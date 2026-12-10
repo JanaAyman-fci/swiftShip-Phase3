@@ -1,0 +1,5 @@
+# TODO (Frontend Member): Define public OpenShift Route for swiftship-frontend
+# apiVersion: route.openshift.io/v1
+# kind: Route
+# metadata:
+#   name: swiftship-frontend

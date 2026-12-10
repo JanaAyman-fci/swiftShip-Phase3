@@ -15,17 +15,24 @@ This repository contains the **Golang Backend** and **OpenShift / Kubernetes YAM
 │   ├── database.go                  # MySQL connection pool with retry logic & env/secret support
 │   ├── go.mod / go.sum              # Go module dependencies
 │   └── ...                          # handlers, middleware, migrations, models, routes, utils
+├── Database/                        # MySQL 8.0 schema/seed (init.sql) + Containerfile
+├── Frontend/                        # Angular 19 app + unprivileged nginx Containerfile
+├── scripts/                         # Helper & integration test scripts
+├── secrets.example/                 # Example secret templates
 └── openshift/
-    ├── backend-configmap.yaml       # Non-sensitive env vars (DB_HOST, DB_PORT, DB_NAME, PORT, GIN_MODE, CORS_ORIGINS)
-    ├── backend-secret.yaml          # Sensitive env vars (DB_USER, DB_PASSWORD, JWT_SECRET)
-    ├── backend-deployment.yaml      # Kubernetes Deployment (probes, resources, securityContext)
-    ├── backend-service.yaml         # ClusterIP Service on port 8080
-    ├── backend-route.yaml           # OpenShift Route with edge TLS termination
-    └── s2i/
-        ├── backend-imagestream.yaml # OpenShift ImageStream for swiftship-backend
-        ├── backend-buildconfig.yaml # S2I BuildConfig using openshift/golang:latest
-        ├── s2i-commands.sh          # Bash script for S2I + OC CLI deployment
-        └── s2i-commands.ps1         # PowerShell script for S2I + OC CLI deployment
+    ├── backend-configmap.yaml       # Backend ConfigMap (DB_HOST, DB_PORT, DB_NAME, PORT, GIN_MODE, CORS_ORIGINS)
+    ├── backend-secret.yaml          # Backend Secret (DB_USER, DB_PASSWORD, JWT_SECRET)
+    ├── backend-deployment.yaml      # Backend Deployment (probes, resources, securityContext)
+    ├── backend-service.yaml         # Backend ClusterIP Service on port 8080
+    ├── backend-route.yaml           # Backend OpenShift Route with edge TLS termination
+    ├── s2i/                         # Bonus 1: Backend Source-to-Image (S2I)
+    │   ├── backend-imagestream.yaml # OpenShift ImageStream for swiftship-backend
+    │   ├── backend-buildconfig.yaml # S2I BuildConfig using openshift/golang:latest
+    │   ├── s2i-commands.sh          # Bash script for S2I + OC CLI deployment
+    │   └── s2i-commands.ps1         # PowerShell script for S2I + OC CLI deployment
+    ├── database/                    # Database Member: MySQL PVC, Secret, Deployment, Service
+    ├── frontend/                    # Frontend Member: Angular ConfigMap, Deployment, Service, Route
+    └── pipeline/                    # Bonus 2 (Pipeline Member): OpenShift Tekton Pipeline & PipelineRun
 ```
 
 ---

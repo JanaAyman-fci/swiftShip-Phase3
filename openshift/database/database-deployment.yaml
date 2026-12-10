@@ -1,0 +1,5 @@
+# TODO (Database Member): Define Deployment for MySQL 8.0 (swiftship-db)
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: swiftship-db

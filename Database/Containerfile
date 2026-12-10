@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────
+# Database Containerfile
+# Extends the official MySQL 8 image with our
+# schema + seed data baked in.
+# ─────────────────────────────────────────────
+FROM mysql:8.0
+
+# Copy init script – MySQL entrypoint runs every
+# *.sql file in this directory on first start.
+COPY init.sql /docker-entrypoint-initdb.d/init.sql
+
+# Default port
+EXPOSE 3306

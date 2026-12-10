@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────
+# Stage 1 – Build the Angular application
+# ─────────────────────────────────────────────
+FROM docker.io/library/node:22-alpine AS builder
+
+WORKDIR /app
+
+# Cache npm dependencies
+COPY package.json package-lock.json ./
+RUN npm ci --legacy-peer-deps
+
+# Copy source and build for production
+COPY . .
+RUN npm run build -- --configuration production
+
+# ─────────────────────────────────────────────
+# Stage 2 – Serve with nginx (tiny runtime)
+# ─────────────────────────────────────────────
+FROM docker.io/nginxinc/nginx-unprivileged:1.27-alpine
+
+ENV PORT=8080 \
+    BACKEND_URL=http://backend:8080
+
+# Custom nginx config: proxy /api calls to the backend container
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=builder /app/dist/frontend/browser /usr/share/nginx/html/
+
+EXPOSE 8080
