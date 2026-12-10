@@ -1,0 +1,12 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: swiftship-backend
+  labels:
+    app: swiftship-backend
+    app.kubernetes.io/name: swiftship-backend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: backend
+spec:
+  lookupPolicy:
+    local: true

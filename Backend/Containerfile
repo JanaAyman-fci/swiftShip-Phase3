@@ -1,0 +1,87 @@
+# =============================================================
+# SwiftShip – Backend Containerfile
+# Stack  : Go 1.27  |  Gin framework  |  MySQL driver
+# Pattern: Multi-stage build (build → minimal runtime)
+# Build  : podman build --format docker -t swiftship-backend:latest .
+# =============================================================
+
+# ── Stage 1: Builder ─────────────────────────────────────────
+# golang:1.22-alpine is the smallest official Go image (~250 MB)
+# that ships with a full compiler and Alpine's package manager.
+FROM golang:1.27-alpine AS builder
+
+# Labels (applied only during build; not carried to the runtime image)
+LABEL stage="builder"
+
+# ca-certificates  → needed for HTTPS calls to Go module proxy
+# git              → some go modules require it during `go mod download`
+RUN apk add --no-cache ca-certificates git
+
+WORKDIR /build
+
+# ── Dependency cache layer ────────────────────────────────────
+# Copy only the module files first so Docker/Podman can cache
+# the `go mod download` layer independently of source changes.
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
+
+# ── Build a fully-static binary ──────────────────────────────
+# CGO_ENABLED=0  → pure Go, no C dependencies → runs on scratch/alpine
+# -ldflags "-s -w" → strip debug info → smaller binary
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -ldflags="-s -w" -o swiftship-backend .
+
+# ── Stage 2: Minimal runtime image ───────────────────────────
+# alpine:3.19 is ~7 MB – much smaller than the full golang image.
+# syntax=docker tells Podman to use Docker image format so HEALTHCHECK works.
+FROM --platform=linux/amd64 alpine:3.19
+
+# Runtime metadata labels
+LABEL org.opencontainers.image.title="SwiftShip Backend" \
+      org.opencontainers.image.description="SwiftShip package-tracking REST API (Go + Gin)" \
+      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.authors="SwiftShip Team"
+
+# ca-certificates → allow outbound HTTPS if ever needed
+# tzdata          → correct time-zone support for timestamps
+RUN apk add --no-cache ca-certificates tzdata && \
+    # Security: create a dedicated non-root user
+    addgroup -S swiftship && \
+    adduser  -S swiftship -G swiftship
+
+WORKDIR /app
+
+# Copy only the compiled binary from the builder stage –
+# no compiler, no source code, no Go SDK in the final image.
+COPY --from=builder /build/swiftship-backend ./swiftship-backend
+
+# Fix ownership and group-0 permissions for OpenShift arbitrary-UID compatibility
+RUN chown swiftship:0 ./swiftship-backend && \
+    chmod 755 ./swiftship-backend && \
+    chgrp -R 0 /app && \
+    chmod -R g=u /app
+
+# Switch to non-root for security
+USER swiftship
+
+# ── Environment variables (overridden at runtime) ─────────────
+# Provide sane defaults; real values come from Podman secrets /
+# environment variables injected by compose or `podman run`.
+ENV GIN_MODE=release \
+    DB_HOST=database \
+    DB_PORT=3306 \
+    DB_NAME=swiftship \
+    DB_USER=swiftship \
+    CORS_ORIGINS="http://localhost,http://localhost:80"
+# DB_PASSWORD_FILE and JWT_SECRET_FILE are injected by Podman secrets –
+# do NOT hard-code passwords here.
+
+# Backend listens on port 8080
+EXPOSE 8080
+
+# Health-check: ping the /api/health endpoint every 30 s
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD wget -qO- http://localhost:8080/api/health || exit 1
+
+CMD ["./swiftship-backend"]

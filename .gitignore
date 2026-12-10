@@ -1,0 +1,13 @@
+# Never commit secret files
+secrets/
+
+# Node / Angular
+Frontend/node_modules/
+Frontend/dist/
+
+# Go build artifacts
+Backend/swiftship-backend
+
+# OS
+.DS_Store
+Thumbs.db

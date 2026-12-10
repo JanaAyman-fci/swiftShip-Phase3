@@ -1,0 +1,38 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: swiftship-backend-s2i
+  labels:
+    app: swiftship-backend
+    app.kubernetes.io/name: swiftship-backend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: backend
+spec:
+  source:
+    type: Git
+    git:
+      # Replace with your Phase 3 GitHub repository URL
+      uri: https://github.com/JanaAyman-fci/swiftShip-Phase3.git
+      ref: main
+    contextDir: Backend
+  strategy:
+    type: Source
+    sourceStrategy:
+      from:
+        kind: ImageStreamTag
+        namespace: openshift
+        name: golang:latest
+      env:
+        - name: GO111MODULE
+          value: "on"
+        - name: CGO_ENABLED
+          value: "0"
+  output:
+    to:
+      kind: ImageStreamTag
+      name: swiftship-backend:latest
+  triggers:
+    - type: ConfigChange
+    - type: ImageChange
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3

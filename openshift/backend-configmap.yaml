@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: swiftship-backend-config
+  labels:
+    app: swiftship-backend
+    app.kubernetes.io/name: swiftship-backend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: backend
+data:
+  # Database connection settings (matches the OpenShift MySQL/MariaDB Service name)
+  DB_HOST: "swiftship-db"
+  DB_PORT: "3306"
+  DB_NAME: "swiftship"
+  # Application server settings
+  PORT: "8080"
+  GIN_MODE: "release"
+  # Update with your OpenShift Frontend Route URL once created (comma-separated)
+  CORS_ORIGINS: "*"

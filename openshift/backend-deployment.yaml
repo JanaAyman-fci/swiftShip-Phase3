@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swiftship-backend
+  labels:
+    app: swiftship-backend
+    app.kubernetes.io/name: swiftship-backend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: swiftship-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: swiftship-backend
+        app.kubernetes.io/name: swiftship-backend
+        app.kubernetes.io/part-of: swiftship
+        app.kubernetes.io/component: backend
+    spec:
+      # OpenShift restricted SCC assigns an arbitrary non-root UID automatically.
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: swiftship-backend
+          # Replace <NAMESPACE> with your OpenShift project/namespace if pulling from
+          # the internal OpenShift registry (built via S2I or `oc new-build`),
+          # or use a public registry image such as ghcr.io/<user>/swiftship-backend:latest.
+          image: image-registry.openshift-image-registry.svc:5000/<NAMESPACE>/swiftship-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: swiftship-backend-config
+            - secretRef:
+                name: swiftship-backend-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
