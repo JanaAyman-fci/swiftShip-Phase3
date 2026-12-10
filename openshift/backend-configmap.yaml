@@ -16,4 +16,4 @@ data:
   PORT: "8080"
   GIN_MODE: "release"
   # Update with your OpenShift Frontend Route URL once created (comma-separated)
-  CORS_ORIGINS: "*"
+  CORS_ORIGINS: "https://swiftship-frontend-itovan-dev.apps.rm2.thpm.p1.openshiftapps.com"
