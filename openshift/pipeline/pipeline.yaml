@@ -1,5 +1,87 @@
-# TODO (Pipeline Member): Define Tekton Pipeline (tekton.dev/v1) for automated OpenShift deployment
-# apiVersion: tekton.dev/v1
-# kind: Pipeline
-# metadata:
-#   name: swiftship-deploy-pipeline
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: swiftship-deploy-pipeline
+  labels:
+    app: swiftship-frontend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: pipeline
+spec:
+  params:
+    - name: git-url
+      type: string
+      default: https://github.com/JanaAyman-fci/swiftShip-Phase3.git
+    - name: git-revision
+      type: string
+      default: main
+    - name: image
+      type: string
+      default: image-registry.openshift-image-registry.svc:5000/itovan-dev/swiftship-frontend:latest
+    - name: deployment
+      type: string
+      default: swiftship-frontend
+  workspaces:
+    - name: shared-workspace
+  tasks:
+    - name: fetch-source
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: openshift-pipelines
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+      params:
+        - name: URL
+          value: $(params.git-url)
+        - name: REVISION
+          value: $(params.git-revision)
+
+    - name: build-image
+      runAfter:
+        - fetch-source
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: buildah
+          - name: namespace
+            value: openshift-pipelines
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+      params:
+        - name: IMAGE
+          value: $(params.image)
+        - name: DOCKERFILE
+          value: ./Frontend/Containerfile
+        - name: CONTEXT
+          value: ./Frontend
+        - name: TLS_VERIFY
+          value: "false"
+
+    - name: deploy
+      runAfter:
+        - build-image
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: openshift-client
+          - name: namespace
+            value: openshift-pipelines
+      params:
+        - name: SCRIPT
+          value: |
+            oc set image deployment/$(params.deployment) swiftship-frontend=$(params.image)
+            oc rollout restart deployment/$(params.deployment)
+            oc rollout status deployment/$(params.deployment) --timeout=180s

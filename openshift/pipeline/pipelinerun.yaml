@@ -1,5 +1,22 @@
-# TODO (Pipeline Member): Define Tekton PipelineRun (tekton.dev/v1)
-# apiVersion: tekton.dev/v1
-# kind: PipelineRun
-# metadata:
-#   name: swiftship-deploy-run
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: swiftship-deploy-run-
+  labels:
+    app: swiftship-frontend
+    app.kubernetes.io/name: swiftship
+    app.kubernetes.io/part-of: pipeline
+spec:
+  pipelineRef:
+    name: swiftship-deploy-pipeline
+  taskRunTemplate:
+    serviceAccountName: pipeline
+  workspaces:
+    - name: shared-workspace
+      volumeClaimTemplate:
+        spec:
+          accessModes: 
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
