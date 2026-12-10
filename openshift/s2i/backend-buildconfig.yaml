@@ -19,14 +19,15 @@ spec:
     type: Source
     sourceStrategy:
       from:
-        kind: ImageStreamTag
-        namespace: openshift
-        name: golang:latest
+        kind: DockerImage
+        name: registry.access.redhat.com/ubi9/go-toolset:latest
       env:
         - name: GO111MODULE
           value: "on"
         - name: CGO_ENABLED
           value: "0"
+        - name: GOTOOLCHAIN
+          value: "auto"
   output:
     to:
       kind: ImageStreamTag
