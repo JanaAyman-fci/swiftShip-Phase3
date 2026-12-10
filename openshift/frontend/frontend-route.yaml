@@ -1,5 +1,20 @@
-# TODO (Frontend Member): Define public OpenShift Route for swiftship-frontend
-# apiVersion: route.openshift.io/v1
-# kind: Route
-# metadata:
-#   name: swiftship-frontend
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: swiftship-frontend
+  labels:
+    app: swiftship-frontend
+    app.kubernetes.io/name: swiftship-frontend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: frontend
+spec:
+  to:
+    kind: Service
+    name: swiftship-frontend
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
