@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: swiftship-frontend
+  labels:
+    app: swiftship-frontend
+    app.kubernetes.io/name: swiftship-frontend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: swiftship-frontend
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
