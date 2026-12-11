@@ -1,5 +1,54 @@
-# TODO (Frontend Member): Define Deployment for Angular + Nginx frontend
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: swiftship-frontend
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swiftship-frontend
+  labels:
+    app: swiftship-frontend
+    app.kubernetes.io/name: swiftship-frontend
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: swiftship-frontend
+  template:
+    metadata:
+      labels:
+        app: swiftship-frontend
+        app.kubernetes.io/name: swiftship-frontend
+        app.kubernetes.io/part-of: swiftship
+        app.kubernetes.io/component: frontend
+    spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: swiftship-frontend
+            image: image-registry.openshift-image-registry.svc:5000/itovan-dev/swiftship-frontend:latest
+            imagePullPolicy: Always
+            ports:
+              - name: http
+                containerPort: 8080
+                protocol: TCP
+            envFrom:
+              - configMapRef:
+                  name: swiftship-frontend-config
+
+            resources:
+              requests:
+                memory: "64Mi"
+                cpu: "50m"
+              limits:
+                memory: "128Mi"
+                cpu: "200m"
+            readinessProbe:
+              httpGet:
+                path: /
+                port: 8080
+              initialDelaySeconds: 5
+              periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
