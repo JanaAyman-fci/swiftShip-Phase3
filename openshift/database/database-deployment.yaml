@@ -1,5 +1,109 @@
-# TODO (Database Member): Define Deployment for MySQL 8.0 (swiftship-db)
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: swiftship-db
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swiftship-db
+  labels:
+    app: swiftship-db
+    app.kubernetes.io/name: swiftship-db
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: swiftship-db
+  # Recreate is required when mounting a ReadWriteOnce PVC so the old pod
+  # releases the volume before the new pod attaches it.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: swiftship-db
+        app.kubernetes.io/name: swiftship-db
+        app.kubernetes.io/part-of: swiftship
+        app.kubernetes.io/component: database
+    spec:
+      # OpenShift restricted-v2 SCC assigns an arbitrary non-root UID.
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: mysql
+          # Red Hat SCLorg MySQL 8.0 image natively supports OpenShift arbitrary-UID
+          # execution without requiring elevated SCCs (e.g. anyuid).
+          image: quay.io/sclorg/mysql-80-c9s:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: swiftship-db-config
+            - secretRef:
+                name: swiftship-db-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            # sclorg/mysql-80-c9s stores MySQL data files in /var/lib/mysql/data (MYSQL_DATADIR)
+            - name: mysql-data
+              mountPath: /var/lib/mysql/data
+            - name: mysql-cfg
+              mountPath: /opt/app-root/src/mysql-cfg
+              readOnly: true
+            - name: mysql-init
+              mountPath: /opt/app-root/src/mysql-init
+              readOnly: true
+            - name: mysql-sql
+              mountPath: /opt/app-root/src/sql
+              readOnly: true
+          livenessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: swiftship-db-pvc
+        - name: mysql-cfg
+          configMap:
+            name: swiftship-db-init
+            items:
+              - key: custom.cnf
+                path: custom.cnf
+        - name: mysql-init
+          configMap:
+            name: swiftship-db-init
+            defaultMode: 0755
+            items:
+              - key: 01-init.sh
+                path: 01-init.sh
+        - name: mysql-sql
+          configMap:
+            name: swiftship-db-init
+            items:
+              - key: init.sql
+                path: init.sql

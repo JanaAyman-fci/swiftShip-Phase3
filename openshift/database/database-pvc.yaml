@@ -1,5 +1,15 @@
-# TODO (Database Member): Define PersistentVolumeClaim for MySQL data (/var/lib/mysql)
-# apiVersion: v1
-# kind: PersistentVolumeClaim
-# metadata:
-#   name: swiftship-db-pvc
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: swiftship-db-pvc
+  labels:
+    app: swiftship-db
+    app.kubernetes.io/name: swiftship-db
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: database
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

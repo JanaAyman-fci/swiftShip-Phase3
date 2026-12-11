@@ -1,5 +1,18 @@
-# TODO (Database Member): Define ClusterIP Service named swiftship-db on port 3306
-# apiVersion: v1
-# kind: Service
-# metadata:
-#   name: swiftship-db
+apiVersion: v1
+kind: Service
+metadata:
+  name: swiftship-db
+  labels:
+    app: swiftship-db
+    app.kubernetes.io/name: swiftship-db
+    app.kubernetes.io/part-of: swiftship
+    app.kubernetes.io/component: database
+spec:
+  type: ClusterIP
+  selector:
+    app: swiftship-db
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: 3306
+      targetPort: 3306
