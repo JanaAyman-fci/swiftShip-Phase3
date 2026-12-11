@@ -54,13 +54,16 @@ spec:
             - name: mysql-data
               mountPath: /var/lib/mysql/data
             - name: mysql-cfg
-              mountPath: /opt/app-root/src/mysql-cfg
+              mountPath: /opt/app-root/src/mysql-cfg/custom.cnf
+              subPath: custom.cnf
               readOnly: true
             - name: mysql-init
-              mountPath: /opt/app-root/src/mysql-init
+              mountPath: /opt/app-root/src/mysql-init/01-init.sh
+              subPath: 01-init.sh
               readOnly: true
             - name: mysql-sql
-              mountPath: /opt/app-root/src/sql
+              mountPath: /opt/app-root/src/sql/init.sql
+              subPath: init.sql
               readOnly: true
           livenessProbe:
             tcpSocket:
