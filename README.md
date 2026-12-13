@@ -9,7 +9,7 @@ Phase 3 focuses on deploying the application developed in Phase 1 on Red Hat Ope
 
 ### Live Application
 
-https://swiftship-frontend-reem-youssef-dev.apps.rm3.7wse.p1.openshiftapps.com
+https://swiftship-frontend-ganaayman-dev.apps.rm2.thpm.p1.openshiftapps.com
 
 ### Technologies
 
@@ -369,7 +369,7 @@ The route uses edge TLS termination and redirects HTTP requests to HTTPS.
 
 Application URL:
 
-https://swiftship-frontend-reem-youssef-dev.apps.rm3.7wse.p1.openshiftapps.com
+https://swiftship-frontend-ganaayman-dev.apps.rm2.thpm.p1.openshiftapps.com
 
 Update the backend CORS configuration using the actual frontend route URL, then apply the configuration:
 
