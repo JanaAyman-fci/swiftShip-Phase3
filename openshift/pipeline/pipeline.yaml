@@ -16,7 +16,7 @@ spec:
       default: main
     - name: image
       type: string
-      default: image-registry.openshift-image-registry.svc:5000/itovan-dev/swiftship-frontend:latest
+      default: image-registry.openshift-image-registry.svc:5000/reem-youssef-dev/swiftship-frontend:latest
     - name: deployment
       type: string
       default: swiftship-frontend

@@ -30,10 +30,10 @@ spec:
         runAsNonRoot: true
       containers:
         - name: swiftship-backend
-          # Replace <NAMESPACE> with your OpenShift project/namespace if pulling from
+          # Replace reem-youssef-dev with your OpenShift project/namespace if pulling from
           # the internal OpenShift registry (built via S2I or `oc new-build`),
           # or use a public registry image such as ghcr.io/<user>/swiftship-backend:latest.
-          image: image-registry.openshift-image-registry.svc:5000/<NAMESPACE>/swiftship-backend:latest
+          image: image-registry.openshift-image-registry.svc:5000/reem-youssef-dev/swiftship-backend:latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -72,3 +72,4 @@ spec:
             capabilities:
               drop:
                 - ALL
+

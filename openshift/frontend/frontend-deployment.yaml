@@ -24,7 +24,7 @@ spec:
           runAsNonRoot: true
         containers:
           - name: swiftship-frontend
-            image: image-registry.openshift-image-registry.svc:5000/itovan-dev/swiftship-frontend:latest
+            image: image-registry.openshift-image-registry.svc:5000/reem-youssef-dev/swiftship-frontend:latest
             imagePullPolicy: Always
             ports:
               - name: http
